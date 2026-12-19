@@ -1,0 +1,76 @@
+name: Deploy Static Website
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # STAGE 1: CI — Quality Checks (stops deployment if anything fails)
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          for file in index.html style.css script.js; do
+            if [ ! -f "$file" ]; then
+              echo "ERROR: Missing required file: $file"
+              exit 1
+            fi
+          done
+          echo "All required files are present."
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate HTML with HTMLHint
+        run: npx --yes htmlhint index.html
+
+  # STAGE 2: CD — Stamp Build Info & Deploy (runs only if CI passes)
+  deploy:
+    needs: ci
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject Commit ID and Deploy Timestamp
+        run: |
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          DEPLOY_TIME=$(TZ="Asia/Kolkata" date "+%d %b %Y, %I:%M %p IST")
+          sed -i "s/__COMMIT_SHA__/$SHORT_SHA/g" index.html
+          sed -i "s/__DEPLOY_TIME__/$DEPLOY_TIME/g" index.html
+          echo "Stamped build $SHORT_SHA at $DEPLOY_TIME"
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+

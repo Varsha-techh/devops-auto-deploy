@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Website Deployment</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge" id="status-badge">● Live via GitHub Actions</span>
+      <h1>Automated Website Deployment</h1>
+      <p class="subtitle">
+        CI/CD Demo Pipeline — Every push to <code>main</code> triggers an automatic build and deploy.
+      </p>
+    </header>
+
+    <main>
+      <div class="card">
+        <h2>Deployment Info</h2>
+                <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Commit ID</span>
+            <span class="value" id="commit-sha">__COMMIT_SHA__</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Deployed At</span>
+            <span class="value" id="deploy-time">__DEPLOY_TIME__</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Pipeline Tool</span>
+            <span class="value">GitHub Actions</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Last Checked</span>
+            <span class="value" id="timestamp">Just now</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <h2>CI/CD Flow</h2>
+        <div class="pipeline">
+          <div class="step">1. Code Change</div>
+          <div class="arrow">→</div>
+          <div class="step">2. Git Push</div>
+          <div class="arrow">→</div>
+          <div class="step">3. GitHub Actions</div>
+          <div class="arrow">→</div>
+          <div class="step">4. Auto Deploy</div>
+        </div>
+      </div>
+
+      <button id="ping-btn">Verify Live Site</button>
+      <p id="ping-msg" class="ping-msg"></p>
+    </main>
+
+    <footer>
+      <p>DevOps Mini Project • Built with HTML, CSS &amp; JS</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
